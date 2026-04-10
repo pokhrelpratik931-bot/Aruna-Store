@@ -1,133 +1,890 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Govinda</title>
+    <title>ChatHub - Modern Chat Application</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        *. {
+        * {
+            margin: 0;
             padding: 0;
-            margin: 0%;
-            animation: forwards;
             box-sizing: border-box;
-            font-family: poopins;
-            align-items: center;
+            font-family: 'Inter', sans-serif;
         }
 
-        button {
-            background-color: #2C2C2E;
-            color: aliceblue;
-            width: 60px;
-            height: 60px;
-            margin: 10px;
-            border-radius: 50%;
-
-        }
-
-        input {
-            background-color: transparent;
-            width: 25%;
-            margin: 10px;
-            padding: 24px;
-            border: none;
-            box-shadow: 0px 3px 15px rgbs(85 85 85 0.1);
-            text-align: right;
-            font-size: 35px;
-            align-self: flex-end;
-
-
-        }
-
-        input {
-            color: white;
-        }
-
-        .sidebutton {
-            background-color: #fb7c14;
-            font-size: 25px;
-        }
-
-        .powerbuttonl {
-            color: black;
-            background-color: #3A3A3C;
-        }
-
-        .sunyabutton {
-            width: 142px;
-            border-radius: 21%;
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --bg-dark: #0f0f1a;
+            --bg-card: #1a1a2e;
+            --bg-message-sent: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-message-received: #2a2a3e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --border-color: #2a2a3e;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
 
         body {
-            background-color: black;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 320px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .search-container {
+            position: relative;
+            margin-top: 16px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .contacts-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 8px;
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .contact-item:hover {
+            background: var(--bg-dark);
+            transform: translateX(4px);
+        }
+
+        .contact-item.active {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 3px solid #667eea;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            margin-right: 12px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .avatar.online::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background: #00ff88;
+            border-radius: 50%;
+            border: 2px solid var(--bg-card);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(0, 255, 136, 0);
+            }
+        }
+
+        .contact-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .contact-name {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .contact-last-message {
+            color: var(--text-secondary);
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .contact-meta {
+            text-align: right;
+        }
+
+        .message-time {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .unread-badge {
+            background: var(--secondary-gradient);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 10px;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Main Chat Area */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-dark);
+        }
+
+        .chat-header {
+            padding: 20px 32px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--secondary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .chat-header-details h3 {
+            color: var(--text-primary);
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .chat-header-status {
+            color: #00ff88;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .calculator {
-            border: 2px solid;
-            padding: 20px;
-            border: 10px;
-            box-shadow: 0px 3px 15px rgba(113px 115px 119px 0.5px);
+        .action-btn:hover {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        /* Messages Area */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            animation: messageSlide 0.4s ease forwards;
+            opacity: 0;
+            max-width: 70%;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.received {
+            align-self: flex-start;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 12px;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-bubble {
+            padding: 14px 20px;
+            border-radius: 18px;
+            color: white;
+            line-height: 1.5;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .message.sent .message-bubble {
+            background: var(--bg-message-sent);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-bubble {
+            background: var(--bg-message-received);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            padding: 0 4px;
+        }
+
+        .message.sent .message-time {
+            text-align: right;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            padding: 14px 20px;
+            background: var(--bg-message-received);
+            border-radius: 18px;
+            width: fit-content;
+            margin-left: 48px;
+            animation: messageSlide 0.4s ease forwards;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-8px);
+                opacity: 1;
+            }
+        }
+
+        /* Message Input */
+        .message-input-container {
+            padding: 24px 32px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .message-input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--bg-dark);
+            border-radius: 16px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .message-input-wrapper:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .attach-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
             background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attach-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            resize: none;
+            max-height: 120px;
+        }
+
+        .message-input:focus {
+            outline: none;
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Scrollbar Styles */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a3a4e;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                z-index: 100;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            display: none;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-screen.show {
+            display: flex;
+        }
+
+        .welcome-icon {
+            width: 120px;
+            height: 120px;
+            background: var(--primary-gradient);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 24px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .welcome-title {
+            color: var(--text-primary);
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .welcome-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            max-width: 400px;
+        }
+
+        .chat-interface {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .chat-interface.show {
+            display: flex;
         }
     </style>
-    <script>
-        let input = document.getElementByDiv('.calculator')
-        let button = document.querySelectorAll('button');
-        let string = "";
-        let arr = Array.from(buttons)
-        arr.foreach(button => {
-            button.addEventListener('click', (e) => {
-                if (e.target.innerHtml == "=") {
-                    string = eval(string);
-                    input.value = string;
-
-                }
-                string += e.target.innerHtml;
-                input.value = string
-            })
-
-
-        })
-
-    </script>
 </head>
-
 <body>
-    Govind
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">💬 ChatHub</div>
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" placeholder="Search conversations...">
+            </div>
+        </div>
+        <div class="contacts-list" id="contactsList">
+            <!-- Contacts will be populated by JavaScript -->
+        </div>
+    </div>
 
-    <img src="https://th.bing.com/th/id/OIP.ooCZwwMueVy-WtyDpKg6NgHaHa?w=203&h=203&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
-        alt="">
-    <div class="calculator">
-        <input type="text" place holder="0">
-        <div>
-            <button class="powerbuttonl"> AC </button>
-            <button class="powerbuttonl"> +/- </button>
-            <button class="powerbuttonl"> % </button>
-            <button class="sidebutton"> ÷ </button>
+    <!-- Main Chat Area -->
+    <div class="chat-main">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen show" id="welcomeScreen">
+            <div class="welcome-icon">💬</div>
+            <h1 class="welcome-title">Welcome to ChatHub</h1>
+            <p class="welcome-subtitle">Select a conversation from the sidebar to start chatting with your friends</p>
         </div>
-        <div>
-            <button>7 </button>
-            <button>8 </button>
-            <button> 9</button>
-            <button class="sidebutton">* </button>
+
+        <!-- Chat Interface -->
+        <div class="chat-interface" id="chatInterface">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <div class="chat-header-avatar" id="headerAvatar">JD</div>
+                    <div class="chat-header-details">
+                        <h3 id="headerName">John Doe</h3>
+                        <div class="chat-header-status">
+                            <span class="status-dot"></span>
+                            <span>Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" title="Voice Call">📞</button>
+                    <button class="action-btn" title="Video Call">📹</button>
+                    <button class="action-btn" title="More Options">⋮</button>
+                </div>
+            </div>
+
+            <div class="messages-container" id="messagesContainer">
+                <!-- Messages will be populated by JavaScript -->
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="message-input-container">
+                <div class="message-input-wrapper">
+                    <button class="attach-btn" title="Attach File">📎</button>
+                    <input type="text" class="message-input" id="messageInput" placeholder="Type a message..." autocomplete="off">
+                    <button class="send-btn" id="sendBtn" title="Send Message">➤</button>
+                </div>
+            </div>
         </div>
-        <div>
-            <button>4 </button>
-            <button>5 </button>
-            <button> 6</button>
-            <button class="sidebutton">- </button>
-        </div>
-        <div>
-            <button> 1</button>
-            <button>2 </button>
-            <button>3 </button>
-            <button class="sidebutton"> +</button>
-        </div>
-        <button class="sunyabutton "> 0</button>
-        <button>. </button>
-        <button class="sidebutton">= </button>
+    </div>
+
+    <script>
+        // Sample data
+        const contacts = [
+            { id: 1, name: 'Alice Johnson', avatar: 'AJ', status: 'online', lastMessage: 'Hey! How are you?', time: '2m', unread: 2 },
+            { id: 2, name: 'Bob Smith', avatar: 'BS', status: 'offline', lastMessage: 'See you tomorrow!', time: '1h', unread: 0 },
+            { id: 3, name: 'Carol Williams', avatar: 'CW', status: 'online', lastMessage: 'That sounds great! 🎉', time: '3h', unread: 0 },
+            { id: 4, name: 'David Brown', avatar: 'DB', status: 'online', lastMessage: 'Can we schedule a meeting?', time: '1d', unread: 1 },
+            { id: 5, name: 'Emma Davis', avatar: 'ED', status: 'offline', lastMessage: 'Thanks for your help!', time: '2d', unread: 0 },
+        ];
+
+        const messagesData = {
+            1: [
+                { id: 1, text: 'Hey there!', sent: false, time: '10:30 AM' },
+                { id: 2, text: 'Hi Alice! How are you doing?', sent: true, time: '10:31 AM' },
+                { id: 3, text: 'I\'m doing great, thanks for asking! Just finished a big project.', sent: false, time: '10:32 AM' },
+                { id: 4, text: 'That\'s awesome! Congratulations! 🎉', sent: true, time: '10:33 AM' },
+                { id: 5, text: 'Hey! How are you?', sent: false, time: '10:35 AM' },
+            ],
+            2: [
+                { id: 1, text: 'Are we still on for tomorrow?', sent: false, time: 'Yesterday' },
+                { id: 2, text: 'Yes, absolutely! See you at 3 PM.', sent: true, time: 'Yesterday' },
+                { id: 3, text: 'See you tomorrow!', sent: false, time: '9:00 AM' },
+            ],
+            3: [
+                { id: 1, text: 'Want to grab lunch today?', sent: true, time: '11:00 AM' },
+                { id: 2, text: 'That sounds great! 🎉', sent: false, time: '11:15 AM' },
+            ],
+            4: [
+                { id: 1, text: 'Can we schedule a meeting?', sent: false, time: 'Yesterday' },
+            ],
+            5: [
+                { id: 1, text: 'I really appreciate your help with the presentation.', sent: false, time: 'Monday' },
+                { id: 2, text: 'No problem at all! Happy to help anytime.', sent: true, time: 'Monday' },
+                { id: 3, text: 'Thanks for your help!', sent: false, time: 'Monday' },
+            ],
+        };
+
+        let currentContactId = null;
+
+        // Initialize contacts list
+        function initContacts() {
+            const contactsList = document.getElementById('contactsList');
+            contactsList.innerHTML = '';
+            
+            contacts.forEach((contact, index) => {
+                const contactEl = document.createElement('div');
+                contactEl.className = `contact-item ${contact.id === currentContactId ? 'active' : ''}`;
+                contactEl.style.animationDelay = `${index * 0.1}s`;
+                contactEl.onclick = () => selectContact(contact.id);
+                
+                contactEl.innerHTML = `
+                    <div class="avatar ${contact.status}">${contact.avatar}</div>
+                    <div class="contact-info">
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-last-message">${contact.lastMessage}</div>
+                    </div>
+                    <div class="contact-meta">
+                        <div class="message-time">${contact.time}</div>
+                        ${contact.unread > 0 ? `<div class="unread-badge">${contact.unread}</div>` : ''}
+                    </div>
+                `;
+                
+                contactsList.appendChild(contactEl);
+            });
+        }
+
+        // Select contact and load chat
+        function selectContact(contactId) {
+            currentContactId = contactId;
+            const contact = contacts.find(c => c.id === contactId);
+            
+            // Update header
+            document.getElementById('headerAvatar').textContent = contact.avatar;
+            document.getElementById('headerName').textContent = contact.name;
+            
+            // Show chat interface
+            document.getElementById('welcomeScreen').classList.remove('show');
+            document.getElementById('chatInterface').classList.add('show');
+            
+            // Load messages
+            loadMessages(contactId);
+            
+            // Update contacts list
+            initContacts();
+        }
+
+        // Load messages for a contact
+        function loadMessages(contactId) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            messagesContainer.innerHTML = '';
+            
+            const messages = messagesData[contactId] || [];
+            messages.forEach((message, index) => {
+                setTimeout(() => {
+                    renderMessage(message);
+                }, index * 100);
+            });
+            
+            scrollToBottom();
+        }
+
+        // Render a single message
+        function renderMessage(message) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${message.sent ? 'sent' : 'received'}`;
+            
+            const contact = contacts.find(c => c.id === currentContactId);
+            const avatar = message.sent ? 'You' : contact.avatar;
+            
+            messageEl.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-bubble">${message.text}</div>
+                    <div class="message-time">${message.time}</div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageEl);
+            scrollToBottom();
+        }
+
+        // Send message
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !currentContactId) return;
+            
+            // Add message to data
+            const newMessage = {
+                id: Date.now(),
+                text: text,
+                sent: true,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            if (!messagesData[currentContactId]) {
+                messagesData[currentContactId] = [];
+            }
+            messagesData[currentContactId].push(newMessage);
+            
+            // Render message
+            renderMessage(newMessage);
+            
+            // Clear input
+            input.value = '';
+            
+            // Simulate reply
+            simulateReply();
+        }
+
+        // Simulate typing and reply
+        function simulateReply() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            
+            setTimeout(() => {
+                typingIndicator.classList.add('show');
+                scrollToBottom();
+            }, 1000);
+            
+            setTimeout(() => {
+                typingIndicator.classList.remove('show');
+                
+                const replies = [
+                    'That\'s interesting! Tell me more.',
+                    'I totally agree with you! 👍',
+                    'Haha, that\'s funny! 😄',
+                    'Great point!',
+                    'Let me think about that...',
+                    'Sounds good to me!',
+                    'Awesome! 🎉',
+                ];
+                
+                const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                
+                const replyMessage = {
+                    id: Date.now(),
+                    text: randomReply,
+                    sent: false,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+                
+                if (!messagesData[currentContactId]) {
+                    messagesData[currentContactId] = [];
+                }
+                messagesData[currentContactId].push(replyMessage);
+                
+                renderMessage(replyMessage);
+            }, 3000);
+        }
+
+        // Scroll to bottom of messages
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Event listeners
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Search functionality
+        document.querySelector('.search-input').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const contactItems = document.querySelectorAll('.contact-item');
+            
+            contactItems.forEach(item => {
+                const name = item.querySelector('.contact-name').textContent.toLowerCase();
+                if (name.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Initialize
+        initContacts();
+    </script>
 </body>
-
 </html>
