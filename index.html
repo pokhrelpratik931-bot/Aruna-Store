@@ -787,10 +787,44 @@
 
         function showChatApp() {
             document.getElementById('authContainer').classList.add('hidden');
-            document.getElementById('chatApp').classList.remove('hidden');
+            const chatApp = document.getElementById('chatApp');
+            chatApp.classList.remove('hidden');
+            chatApp.style.display = 'flex';
+            
+            // Update user info
             document.getElementById('currentUserName').textContent = currentUser.name;
             document.getElementById('currentUserAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            // Reset state
+            activeContact = null;
+            
+            // Load and render contacts
+            loadMessagesFromStorage();
             renderContacts();
+            
+            // Show empty state
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('messagesArea').innerHTML = `
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">💭</div>
+                    <h3>No conversation selected</h3>
+                    <p>Choose a contact from the sidebar to start chatting</p>
+                </div>
+                <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            
+            // Disable input
+            document.getElementById('messageInput').disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+            document.getElementById('chatAvatar').style.display = 'none';
+            document.getElementById('chatHeaderName').textContent = 'Select a contact';
+            document.getElementById('chatHeaderStatus').innerHTML = '<span class="status-dot"></span>Online';
         }
 
         function toggleAuthMode() {
@@ -833,7 +867,13 @@
             const password = document.getElementById('passwordInput').value;
             const name = document.getElementById('nameInput').value.trim();
 
-            const users = JSON.parse(localStorage.getItem('chat_users') || '[]');
+            // Get existing users or initialize empty array
+            let users = [];
+            try {
+                users = JSON.parse(localStorage.getItem('chat_users') || '[]');
+            } catch (err) {
+                users = [];
+            }
 
             if (isSignUpMode) {
                 if (!name) {
@@ -850,18 +890,30 @@
                 }
 
                 const newUser = {
-                    id: Date.now().toString(),
-                    name,
-                    email,
-                    password,
+                    id: 'user_' + Date.now().toString(),
+                    name: name,
+                    email: email,
+                    password: password,
                     createdAt: new Date().toISOString()
                 };
 
                 users.push(newUser);
                 localStorage.setItem('chat_users', JSON.stringify(users));
+                
+                // Set current user
                 currentUser = newUser;
                 localStorage.setItem('chat_current_user', JSON.stringify(currentUser));
-                showChatApp();
+                
+                // Initialize messages storage if not exists
+                if (!localStorage.getItem('chat_messages')) {
+                    localStorage.setItem('chat_messages', '{}');
+                }
+                
+                // Force reload the chat app
+                setTimeout(() => {
+                    showChatApp();
+                }, 100);
+                
             } else {
                 const user = users.find(u => u.email === email && u.password === password);
                 if (!user) {
